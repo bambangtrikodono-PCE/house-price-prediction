@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Project Location</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b1220;
+        }
+
+        #map {
+            width: 100%;
+            height: 100vh;
+        }
+
+        .leaflet-container {
+            background: #0b1220;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map" style="color: white; text-align: center; padding-top: 20px;">
+        Loading Maps... (If this text remains, check internet connection)
+    </div>
+    <script>
+        // Init Map centered on Ngamprah/Padalarang
+        var map = L.map('map').setView([-6.845, 107.48], 13);
+
+        // Dark Mode Tiles (CartoDB Dark Matter)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Padalarang Toll Gate Marker (Fixed)
+        var tollIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // Toll Gate Coordinates (Updated: User Preference)
+        var tollLat = -6.852821695882149;
+        var tollLng = 107.4999913157032;
+
+        L.marker([tollLat, tollLng], { icon: tollIcon }).addTo(map)
+            .bindPopup("<b>Padalarang Toll Gate</b><br>Reference Point").openPopup();
+
+        // User Selection Marker
+        var userMarker;
+        var userIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        map.on('click', function (e) {
+            if (userMarker) {
+                map.removeLayer(userMarker);
+            }
+            userMarker = L.marker(e.latlng, { icon: userIcon }).addTo(map);
+
+            // Send coordinates to Python via QWebChannel (QtBridge) logic mock
+            // Since we can't easily inject QWebChannel in simple QWebEngine without setup
+            // We'll change the window title as a simple hack to pass data back instantly
+            document.title = "COORD:" + e.latlng.lat + "," + e.latlng.lng;
+        });
+    </script>
+</body>
+
+</html>
